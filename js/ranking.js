@@ -35,7 +35,7 @@ export async function salvar(reg) {
   if (f) {
     const ref = await f.fs.addDoc(f.fs.collection(f.db, CFG.colecao || "ranking_localidades"), {
       nome: reg.nome, turma: reg.turma, acertos: reg.acertos, total: reg.total,
-      tempo: reg.tempo, data: f.fs.serverTimestamp()
+      tempo: reg.tempo, escala: reg.escala, data: f.fs.serverTimestamp()
     });
     return { id: ref.id, online: true };
   }
@@ -46,17 +46,21 @@ export async function salvar(reg) {
   return { id, online: false };
 }
 
-export async function listar(limite = 15) {
+// Cada escala tem o seu ranking. As partidas antigas (antes das escalas) não têm o
+// campo "escala" e contam como Cachoeiras de Macacu.
+export async function listar(escala = "cachoeiras", limite = 15) {
   const f = await firebase();
   if (f) {
-    const q = f.fs.query(
-      f.fs.collection(f.db, CFG.colecao || "ranking_localidades"),
-      f.fs.orderBy("acertos", "desc"),
-      f.fs.limit(500)
-    );
-    const snap = await f.fs.getDocs(q);
-    const lista = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    return ordenar(lista).slice(0, limite);
+    const col = f.fs.collection(f.db, CFG.colecao || "ranking_localidades");
+    const pedidos = [f.fs.getDocs(f.fs.query(col, f.fs.where("escala", "==", escala), f.fs.limit(1000)))];
+    if (escala === "cachoeiras") pedidos.push(f.fs.getDocs(f.fs.query(col, f.fs.orderBy("acertos", "desc"), f.fs.limit(500))));
+    const snaps = await Promise.all(pedidos);
+    const vistos = new Map();
+    snaps.forEach(sn => sn.docs.forEach(d => {
+      const r = { id: d.id, ...d.data() };
+      if ((r.escala || "cachoeiras") === escala) vistos.set(d.id, r);
+    }));
+    return ordenar([...vistos.values()]).slice(0, limite);
   }
-  return ordenar(lerLocal()).slice(0, limite);
+  return ordenar(lerLocal().filter(r => (r.escala || "cachoeiras") === escala)).slice(0, limite);
 }
