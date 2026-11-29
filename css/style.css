@@ -179,8 +179,26 @@ table.ranking{width:100%;border-collapse:collapse;font-size:13px}
 .legenda-itens i.lin.rod{border-top:3px solid #b3332c}
 .legenda-itens i.lin.rod.terra{border-top:3px dashed #8a6a3c}
 
+.inicio-grade{display:grid;grid-template-columns:minmax(0,760px) minmax(300px,440px);gap:28px;align-items:start}
+.atlas-box{border-left:6px solid #e0782f;padding:4px 0 6px 18px;font-size:13.5px;line-height:1.55}
+.atlas-tag{display:inline-block;background:#e0782f;color:#fff;font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px}
+.atlas-tit{margin:10px 0 8px;font-weight:300;font-size:26px;letter-spacing:.04em;text-transform:uppercase;line-height:1.05;color:var(--tinta)}
+.atlas-tit b{display:block;font-weight:800;font-size:32px;color:#e0782f}
+.atlas-box p{margin:0 0 10px}
+.atlas-escalas{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:8px}
+.atlas-escalas li{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center}
+.atlas-escalas svg{width:58px;height:58px;background:var(--ocre-claro);border:2px solid var(--tinta);padding:3px}
+.atlas-escalas b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.atlas-escalas li div{font-size:12.5px;line-height:1.4}
+.atlas-link{display:inline-block;text-decoration:none;background:#e0782f;border-color:#e0782f}
+.atlas-link:hover{background:#fff;color:#e0782f}
+.rotulo.antigo{font-weight:600;fill:#555;opacity:.85}
+
 .oculto{display:none!important}
 
+@media (max-width:1100px){
+  .inicio-grade{grid-template-columns:minmax(0,760px)}
+}
 @media (max-width:860px){
   .escalas{grid-template-columns:repeat(2,minmax(0,1fr))}
   .faixa{width:10px;flex-basis:10px}

@@ -195,7 +195,10 @@ function rotular(id) {
 function ajustarRotulos() {
   if (!gRotulos) return;
   const f = Math.max(0.3, Math.min(1.6, vb.w / base.w)) * D.W / 1000;
-  gRotulos.querySelectorAll("text").forEach(t => { t.style.fontSize = (13 * f) + "px"; t.style.strokeWidth = (3 * f) + "px"; });
+  gRotulos.querySelectorAll("text").forEach(t => {
+    const tam = t.classList.contains("antigo") ? 8 : 10.5; // rodadas anteriores ficam menores
+    t.style.fontSize = (tam * f) + "px"; t.style.strokeWidth = (2.5 * f) + "px";
+  });
 }
 
 /* zoom e arrasto */
@@ -295,6 +298,27 @@ $("escolha-escala").addEventListener("click", e => {
   if (b) marcarEscala(b.dataset.escala);
 });
 
+/* ---------- sorteio sem repetir ----------
+   Cada escala funciona como um baralho guardado no navegador: os lugares que já
+   saíram só voltam depois que todos os outros tiverem aparecido. */
+function sortear(ids, n) {
+  const chave = "atlasmacacu_vistos_" + escala;
+  let vistos = [];
+  try { vistos = JSON.parse(localStorage.getItem(chave) || "[]"); } catch {}
+  const jaSaiu = new Set(vistos.filter(id => ids.includes(id)));
+  let novos = embaralhar(ids.filter(id => !jaSaiu.has(id)));
+  let escolhidos = novos.slice(0, n);
+  if (escolhidos.length < n) { // o baralho acabou: completa com outros e recomeça
+    const resto = embaralhar(ids.filter(id => !escolhidos.includes(id))).slice(0, n - escolhidos.length);
+    escolhidos = escolhidos.concat(resto);
+    vistos = resto;
+  } else {
+    vistos = [...jaSaiu, ...escolhidos];
+  }
+  try { localStorage.setItem(chave, JSON.stringify(vistos)); } catch {}
+  return embaralhar(escolhidos);
+}
+
 /* ---------- jogo ---------- */
 let fila = [], rodada = 0, acertos = 0, inicio = 0, relogio = null, bloqueado = false, historico = [], jogador = {};
 
@@ -315,7 +339,7 @@ async function novoJogo() {
   finally { $("btn-jogar").disabled = false; $("btn-jogar").textContent = "Jogar"; }
   N = Math.min(CFG.rodadas || 10, D.itens.length);
   desenharMapa();
-  fila = embaralhar(D.itens.map(l => String(l.id))).slice(0, N);
+  fila = sortear(D.itens.map(l => String(l.id)), N);
   rodada = 0; acertos = 0; historico = [];
   mostrar("tela-jogo"); aplicarVB();
   inicio = performance.now();
@@ -326,6 +350,8 @@ async function novoJogo() {
 
 function proxima() {
   bloqueado = false;
+  gRotulos.querySelectorAll("text").forEach(t => t.classList.add("antigo"));
+  ajustarRotulos();
   const l = porId.get(fila[rodada]);
   $("p-rodada").textContent = `${rodada + 1}/${N}`;
   $("p-acertos").textContent = acertos;
